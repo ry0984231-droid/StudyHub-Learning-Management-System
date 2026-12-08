@@ -1,23 +1,4 @@
-import nodemailer from "nodemailer";
-import { config } from "../config/config.js";
-
-const getTransporter = () => {
-    if (!config.smtpHost || !config.smtpUser || !config.smtpPass || !config.emailFrom) {
-        throw new Error(
-            "Email configuration is missing. Check SMTP_HOST, SMTP_USER, SMTP_PASS and EMAIL_FROM."
-        );
-    }
-
-    return nodemailer.createTransport({
-        host: config.smtpHost,
-        port: Number(config.smtpPort) || 587,
-        secure: config.smtpSecure === true,
-        auth: {
-            user: config.smtpUser,
-            pass: config.smtpPass,
-        },
-    });
-};
+const { config } = require("../config/config.js");
 
 const sendPasswordResetOtp = async (email, otp) => {
     if (!email) {
@@ -28,17 +9,24 @@ const sendPasswordResetOtp = async (email, otp) => {
         throw new Error("OTP is required.");
     }
 
-    const transporter = getTransporter();
+    if (!config.resendApiKey || !config.emailFrom) {
+        throw new Error(
+            "Email configuration is missing. Set RESEND_API_KEY and EMAIL_FROM."
+        );
+    }
 
     try {
-        const result = await transporter.sendMail({
-            from: {
-                name: "StudyHub",
-                address: config.emailFrom,
+        const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${config.resendApiKey}`,
+                "Content-Type": "application/json",
             },
-            to: email,
-            subject: "StudyHub - Password Reset OTP",
-            text: `Your StudyHub password reset OTP is: ${otp}
+            body: JSON.stringify({
+                from: config.emailFrom,
+                to: [email],
+                subject: "StudyHub - Password Reset OTP",
+                text: `Your StudyHub password reset OTP is: ${otp}
 
 This OTP will expire in 10 minutes.
 
@@ -48,7 +36,7 @@ Do not share this OTP with anyone.
 
 Regards,
 StudyHub Team`,
-            html: `
+                html: `
                 <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
                     <h2>StudyHub Password Reset</h2>
                     <p>Your password reset OTP is:</p>
@@ -61,19 +49,30 @@ StudyHub Team`,
                     <p>Regards,<br />StudyHub Team</p>
                 </div>
             `,
+            }),
         });
 
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            const error = new Error(
+                result.message || `Email API request failed with status ${response.status}.`
+            );
+            error.code = result.name || "EMAIL_API_ERROR";
+            error.status = response.status;
+            throw error;
+        }
+
         console.log(`Password reset OTP sent to ${email}.`);
-        console.log("Message ID:", result.messageId);
+        console.log("Email ID:", result.id);
         return result;
     } catch (error) {
-        console.error("Email delivery failed:", {
+        console.error("Email API delivery failed:", {
             message: error.message,
             code: error.code,
-            responseCode: error.responseCode,
+            status: error.status,
         });
         throw error;
     }
 };
 
-export { sendPasswordResetOtp };
+module.exports = { sendPasswordResetOtp };

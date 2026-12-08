@@ -1,6 +1,6 @@
-import multer from "multer";
-import path from "path";
-import fs from "fs";
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
 
 const uploadDir = path.resolve(
     process.env.UPLOAD_DIR || path.join(process.cwd(), "uploads", "videos")
@@ -47,7 +47,7 @@ const fileFilter = (req, file, cb) => {
     }
 };
 
-export const uploadVideo = multer({
+const uploadVideo = multer({
     storage,
     fileFilter,
     limits: {
@@ -55,4 +55,6 @@ export const uploadVideo = multer({
     },
 });
 
-export const videoUploadDir = uploadDir;
+const videoUploadDir = uploadDir;
+
+module.exports = { uploadVideo, videoUploadDir };

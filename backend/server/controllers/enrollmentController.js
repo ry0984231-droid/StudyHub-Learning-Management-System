@@ -1,8 +1,6 @@
-import { db } from "../db/store.js";
-import {
-    createCertificate,
-    getPassedRequiredAssessments
-} from "./certificateController.js";
+const { db } = require("../db/store.js");
+const { createCertificate,
+    getPassedRequiredAssessments } = require("./certificateController.js");
 
 const auth = (req, res) => {
     if (req.user) return true;
@@ -430,10 +428,4 @@ const getMyLearningActivity = async (req, res) => {
     }
 };
 
-export {
-    getMyEnrollments,
-    checkEnrollment,
-    enrollCourse,
-    completeLesson,
-    getMyLearningActivity
-};
+module.exports = { getMyEnrollments, checkEnrollment, enrollCourse, completeLesson, getMyLearningActivity };

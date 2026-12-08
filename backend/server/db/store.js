@@ -1,6 +1,6 @@
-import { MongoClient } from "mongodb";
-import { isDeepStrictEqual } from "node:util";
-import { config } from "../config/config.js";
+const { MongoClient } = require("mongodb");
+const { isDeepStrictEqual } = require("node:util");
+const { config } = require("../config/config.js");
 
 const collectionNames = [
     "users", "courses", "lessons", "quizzes", "quizAttempts",
@@ -168,4 +168,6 @@ class DocumentStore {
     get studyEvents() { return this.data.studyEvents; }
 }
 
-export const db = new DocumentStore();
+const db = new DocumentStore();
+
+module.exports = { db };

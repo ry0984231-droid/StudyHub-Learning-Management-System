@@ -1,16 +1,18 @@
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import { createHash, randomInt } from "crypto";
-import { config } from "../config/config.js";
-import { db } from "../db/store.js";
-import { sendPasswordResetOtp } from "../services/email.js";
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const { createHash, randomInt } = require("crypto");
+const { OAuth2Client } = require("google-auth-library");
+const { config } = require("../config/config.js");
+const { db } = require("../db/store.js");
+const { sendPasswordResetOtp } = require("../services/auth.js");
 
 const otpStore = {};
+const googleClient = new OAuth2Client();
 
 const send = (res, status, message, data = {}) =>
     res.status(status).json({ success: status < 400, message, ...data });
 
-const safe = ({ password, ...user }) => user;
+const safe = ({ password, googleId, ...user }) => user;
 
 const token = user =>
     jwt.sign(
@@ -155,6 +157,95 @@ const login = async (req, res) => {
             500,
             err?.message || "Server error during login."
         );
+    }
+};
+
+const googleLogin = async (req, res) => {
+    const credential = req.body?.credential;
+
+    if (!config.googleClientId)
+        return send(res, 503, "Google sign-in is not configured.");
+
+    if (typeof credential !== "string" || !credential)
+        return send(res, 400, "Google credential is required.");
+
+    let googleUser;
+    try {
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: config.googleClientId,
+        });
+        googleUser = ticket.getPayload();
+    } catch (err) {
+        console.error("Google token verification failed:", err.message);
+        return send(res, 401, "Google sign-in failed. Please try again.");
+    }
+
+    if (!googleUser?.sub || !googleUser.email || googleUser.email_verified !== true)
+        return send(res, 401, "Google did not provide a verified email address.");
+
+    const email = googleUser.email.trim().toLowerCase();
+    let user = db.users.find(account => account.googleId === googleUser.sub);
+    const emailUser = user || findUser(email);
+
+    if (emailUser?.googleId && emailUser.googleId !== googleUser.sub)
+        return send(res, 409, "This email is linked to another Google account.");
+
+    const canLinkByEmail = email.endsWith("@gmail.com") || Boolean(googleUser.hd);
+    if (emailUser && !emailUser.googleId && !canLinkByEmail)
+        return send(res, 409, "This email already has an account. Sign in with your password first.");
+
+    user = emailUser;
+    const isNewUser = !user;
+
+    if (!user) {
+        const name = String(googleUser.name || email.split("@")[0]).trim();
+        user = {
+            _id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            name,
+            email,
+            collegeEmail: "",
+            password: "",
+            role: "student",
+            dateOfBirth: "",
+            avatar: googleUser.picture || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
+            bio: "",
+            phone: "",
+            location: "",
+            createdAt: new Date().toISOString(),
+            isVerified: true,
+            googleId: googleUser.sub,
+            wishlist: [],
+        };
+        db.users.push(user);
+    } else {
+        user.googleId = googleUser.sub;
+        user.isVerified = true;
+        if (!user.avatar && googleUser.picture) user.avatar = googleUser.picture;
+    }
+
+    if (isNewUser) {
+        db.notifications.push({
+            _id: `notif_${Date.now()}`,
+            userId: user._id,
+            type: "system",
+            title: "Welcome to StudyHub!",
+            message: `Welcome, ${user.name}! Start by exploring our top university courses.`,
+            link: "/courses",
+            read: false,
+            createdAt: new Date().toISOString(),
+        });
+    }
+
+    try {
+        await db.save();
+        return send(res, isNewUser ? 201 : 200, isNewUser ? "Google registration successful!" : "Google login successful!", {
+            token: token(user),
+            user: safe(user),
+        });
+    } catch (err) {
+        console.error("Google account save failed:", err.message);
+        return send(res, 500, "Unable to complete Google sign-in.");
     }
 };
 
@@ -385,13 +476,4 @@ const changePassword = async (req, res) => {
     );
 };
 
-export {
-    register,
-    login,
-    getMe,
-    forgotPassword,
-    verifyOtp,
-    resetPassword,
-    updateProfile,
-    changePassword
-};
+module.exports = { register, login, googleLogin, getMe, forgotPassword, verifyOtp, resetPassword, updateProfile, changePassword };

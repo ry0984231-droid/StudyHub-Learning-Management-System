@@ -1,15 +1,26 @@
-import express from "express";
-import cors from "cors";
-import helmet from "helmet";
-import rateLimit from "express-rate-limit";
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
 
-import { apiRouter } from "./server/routes/api.js";
-import { config } from "./server/config/config.js";
-import { db } from "./server/db/store.js";
-import {
-    errorHandler,
-    notFound,
-} from "./server/middleware/errorHandler.js";
+const { healthRouter } = require("./server/routes/healthRoutes.js");
+const { authRouter } = require("./server/routes/authRoutes.js");
+const { courseRouter } = require("./server/routes/courseRoutes.js");
+const { lessonRouter } = require("./server/routes/lessonRoutes.js");
+const { enrollmentRouter } = require("./server/routes/enrollmentRoutes.js");
+const { quizRouter } = require("./server/routes/quizRoutes.js");
+const { paymentRouter } = require("./server/routes/paymentRoutes.js");
+const { certificateRouter } = require("./server/routes/certificateRoutes.js");
+const { reviewRouter } = require("./server/routes/reviewRoutes.js");
+const { wishlistRouter } = require("./server/routes/wishlistRoutes.js");
+const { notificationRouter } = require("./server/routes/notificationRoutes.js");
+const { instructorRouter } = require("./server/routes/instructorRoutes.js");
+const { adminRouter } = require("./server/routes/adminRoutes.js");
+const { contactRouter } = require("./server/routes/contactRoutes.js");
+const { config } = require("./server/config/config.js");
+const { db } = require("./server/db/store.js");
+const { errorHandler,
+    notFound, } = require("./server/middleware/errorHandler.js");
 
 async function startServer() {
     if (
@@ -29,11 +40,28 @@ async function startServer() {
     app.disable("x-powered-by");
 
     // Security headers
+    const defaultCspDirectives = helmet.contentSecurityPolicy.getDefaultDirectives();
     app.use(
         helmet({
             contentSecurityPolicy:
                 config.nodeEnv === "production"
-                    ? undefined
+                    ? {
+                        directives: {
+                            ...defaultCspDirectives,
+                            "script-src": [
+                                ...defaultCspDirectives["script-src"],
+                                "https://accounts.google.com/gsi/client",
+                            ],
+                            "connect-src": [
+                                ...(defaultCspDirectives["connect-src"] || ["'self'"]),
+                                "https://accounts.google.com/gsi/",
+                            ],
+                            "frame-src": [
+                                "'self'",
+                                "https://accounts.google.com/gsi/",
+                            ],
+                        },
+                    }
                     : false,
         })
     );
@@ -108,7 +136,20 @@ async function startServer() {
     });
 
     // API routes
-    app.use("/api", apiRouter);
+    app.use("/api", healthRouter);
+    app.use("/api", authRouter);
+    app.use("/api", courseRouter);
+    app.use("/api", lessonRouter);
+    app.use("/api", enrollmentRouter);
+    app.use("/api", quizRouter);
+    app.use("/api", paymentRouter);
+    app.use("/api", certificateRouter);
+    app.use("/api", reviewRouter);
+    app.use("/api", wishlistRouter);
+    app.use("/api", notificationRouter);
+    app.use("/api", instructorRouter);
+    app.use("/api", adminRouter);
+    app.use("/api", contactRouter);
 
     // 404 handler
     app.use(notFound);

@@ -1,4 +1,4 @@
-import { db } from "../db/store.js";
+﻿const { db } = require("../db/store.js");
 
 const auth = (req, res) => {
     if (req.user) return true;
@@ -41,7 +41,7 @@ const createCertificate = (user, course) => {
     };
 };
 
-export async function getMyCertificates(req, res) {
+async function getMyCertificates(req, res) {
     try {
         if (!auth(req, res)) return;
 
@@ -56,7 +56,7 @@ export async function getMyCertificates(req, res) {
     }
 }
 
-export async function getCertificateById(req, res) {
+async function getCertificateById(req, res) {
     try {
         const { id } = req.params;
         const cert = db.certificates.find(
@@ -90,7 +90,7 @@ export async function getCertificateById(req, res) {
     }
 }
 
-export async function verifyCertificate(req, res) {
+async function verifyCertificate(req, res) {
     try {
         const id = String(req.params.certificateId || "").trim();
 
@@ -136,7 +136,7 @@ export async function verifyCertificate(req, res) {
     }
 }
 
-export async function generateCertificate(req, res) {
+async function generateCertificate(req, res) {
     try {
         if (!auth(req, res)) return;
 
@@ -219,4 +219,4 @@ export async function generateCertificate(req, res) {
     }
 }
 
-export { passedAssessments as getPassedRequiredAssessments, createCertificate };
+module.exports = { getMyCertificates, getCertificateById, verifyCertificate, generateCertificate, getPassedRequiredAssessments: passedAssessments, createCertificate };

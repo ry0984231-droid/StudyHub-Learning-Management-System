@@ -10,9 +10,10 @@ import {
     AlertCircle,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { GoogleSignInButton } from "../components/GoogleSignInButton.jsx";
 
 export const RegisterPage = ({ setCurrentView, returnTo }) => {
-    const { register } = useAuth();
+    const { register, loginWithGoogle } = useAuth();
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -73,6 +74,41 @@ export const RegisterPage = ({ setCurrentView, returnTo }) => {
             setError(
                 err?.message || "Registration failed. Please try again."
             );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleGoogleCredential = async credential => {
+        if (loading) return;
+
+        try {
+            setLoading(true);
+            setError("");
+            const res = await loginWithGoogle(credential);
+            if (!res.success) {
+                setError(res.message || "Google sign-up failed.");
+                return;
+            }
+
+            const userRole = res.user?.role;
+            const canOpenRequestedView =
+                returnTo &&
+                (!returnTo.view.startsWith("admin-") || userRole === "admin") &&
+                (!returnTo.view.startsWith("instructor-") ||
+                    ["instructor", "admin"].includes(userRole));
+
+            if (canOpenRequestedView) {
+                setCurrentView(returnTo.view, returnTo.params);
+            } else {
+                setCurrentView(
+                    userRole === "admin"
+                        ? "admin-dashboard"
+                        : userRole === "instructor"
+                            ? "instructor-dashboard"
+                            : "student-dashboard"
+                );
+            }
         } finally {
             setLoading(false);
         }
@@ -211,6 +247,24 @@ export const RegisterPage = ({ setCurrentView, returnTo }) => {
                             {!loading && <ArrowRight className="h-4 w-4" />}
                         </button>
                     </form>
+
+                    {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+                        <div className="mt-6">
+                            <div className="mb-4 flex items-center gap-3 text-xs text-gray-400">
+                                <span className="h-px flex-1 bg-gray-200" />
+                                <span>OR CONTINUE WITH</span>
+                                <span className="h-px flex-1 bg-gray-200" />
+                            </div>
+                            <GoogleSignInButton
+                                onCredential={handleGoogleCredential}
+                                onError={setError}
+                                disabled={loading}
+                            />
+                            <p className="mt-2 text-center text-xs text-gray-400">
+                                Google sign-up creates a student account.
+                            </p>
+                        </div>
+                    )}
 
                     <p className="mt-5 text-center text-sm text-gray-500">
                         Already have an account?{" "}

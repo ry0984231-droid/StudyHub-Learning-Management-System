@@ -1,6 +1,6 @@
-import { config } from "../config/config.js";
-import { db } from "../db/store.js";
-import crypto from "crypto";
+const { config } = require("../config/config.js");
+const { db } = require("../db/store.js");
+const crypto = require("crypto");
 
 const razorpayAuth = () =>
     `Basic ${Buffer.from(
@@ -368,9 +368,4 @@ const getAdminPaymentHistory = async (req, res) => {
     }
 };
 
-export {
-    createOrder,
-    verifyPayment,
-    getPaymentHistory,
-    getAdminPaymentHistory
-};
+module.exports = { createOrder, verifyPayment, getPaymentHistory, getAdminPaymentHistory };

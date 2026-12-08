@@ -1,4 +1,4 @@
-import { z } from "zod";
+const { z } = require("zod");
 
 const registerSchema = z.object({
     name: z.string().trim().min(2).max(100),
@@ -37,9 +37,4 @@ const validateBody = schema => (req, res, next) => {
     next();
 };
 
-export {
-    registerSchema,
-    loginSchema,
-    contactSchema,
-    validateBody
-};
+module.exports = { registerSchema, loginSchema, contactSchema, validateBody };

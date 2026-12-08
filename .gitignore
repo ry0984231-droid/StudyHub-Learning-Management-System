@@ -16,7 +16,9 @@ coverage/
 *.log
 
 # Environment variables
-.env*
+.env
+.env.*
+!.env.example
 
 
 # Local database/data

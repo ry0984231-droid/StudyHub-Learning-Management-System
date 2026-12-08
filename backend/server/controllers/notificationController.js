@@ -1,4 +1,4 @@
-import { db } from "../db/store.js";
+const { db } = require("../db/store.js");
 
 const getNotifications = async (req, res) => {
     try {
@@ -80,8 +80,4 @@ const markAllNotificationsRead = async (req, res) => {
     }
 };
 
-export {
-    getNotifications,
-    markNotificationRead,
-    markAllNotificationsRead
-};
+module.exports = { getNotifications, markNotificationRead, markAllNotificationsRead };

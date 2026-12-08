@@ -1,9 +1,13 @@
-import { db } from "../db/store.js";
-import path from "node:path";
-import fs from "node:fs";
-import jwt from "jsonwebtoken";
-import { config } from "../config/config.js";
-import { videoUploadDir } from "../middleware/upload.js";
+const { db } = require("../db/store.js");
+const path = require("node:path");
+const fs = require("node:fs");
+const jwt = require("jsonwebtoken");
+const { config } = require("../config/config.js");
+const { videoUploadDir } = require("../middleware/upload.js");
+const {
+    uploadVideoToCloudinary,
+    deleteVideoFromCloudinary
+} = require("../services/cloudinary.js");
 
 const canManageCourse = (req, courseId) => {
     const course = db.courses.find(c => c._id === courseId);
@@ -118,6 +122,7 @@ const streamLessonVideo = (req, res) => {
 };
 
 const createLesson = async (req, res) => {
+    let uploadedVideo;
     try {
         const {
             courseId,
@@ -157,14 +162,18 @@ const createLesson = async (req, res) => {
         const order =
             db.lessons.filter(l => l.courseId === courseId).length + 1;
 
-        const finalVideoUrl = req.file
-            ? `/uploads/videos/${req.file.filename}`
+        uploadedVideo = req.file
+            ? await uploadVideoToCloudinary(req.file.path)
+            : null;
+
+        const finalVideoUrl = uploadedVideo
+            ? uploadedVideo.secure_url
             : typeof videoUrl === "string" && videoUrl.trim()
                 ? videoUrl.trim()
                 : "";
 
-        const finalVideoType = req.file
-            ? "local"
+        const finalVideoType = uploadedVideo
+            ? "cloudinary"
             : videoType || "youtube";
 
         const newLesson = {
@@ -177,6 +186,7 @@ const createLesson = async (req, res) => {
             durationSeconds: 900,
             videoUrl: finalVideoUrl,
             videoType: finalVideoType,
+            cloudinaryPublicId: uploadedVideo?.public_id,
             resources: Array.isArray(resources) ? resources : [],
             notes: notes || "",
             order,
@@ -195,15 +205,33 @@ const createLesson = async (req, res) => {
             data: newLesson
         });
     } catch (err) {
+        if (uploadedVideo?.public_id) {
+            try {
+                await deleteVideoFromCloudinary(uploadedVideo.public_id);
+            } catch (cleanupError) {
+                console.error("Cloudinary cleanup failed:", cleanupError.message);
+            }
+        }
         console.error("Create Lesson Error:", err);
         res.status(500).json({
             success: false,
             message: err.message || "Error creating lesson."
         });
+    } finally {
+        if (req.file?.path) {
+            try {
+                await fs.promises.unlink(req.file.path);
+            } catch (cleanupError) {
+                if (cleanupError.code !== "ENOENT")
+                    console.error("Temporary video cleanup failed:", cleanupError.message);
+            }
+        }
     }
 };
 
 const updateLesson = async (req, res) => {
+    let uploadedVideo;
+    let previousCloudinaryPublicId;
     try {
         const lesson = db.lessons.find(l => l._id === req.params.id);
 
@@ -218,6 +246,11 @@ const updateLesson = async (req, res) => {
                 success: false,
                 message: "You are not authorized to update this lesson."
             });
+
+        if (req.file) {
+            uploadedVideo = await uploadVideoToCloudinary(req.file.path);
+            previousCloudinaryPublicId = lesson.cloudinaryPublicId;
+        }
 
         const allowedFields = [
             "moduleTitle",
@@ -238,7 +271,21 @@ const updateLesson = async (req, res) => {
                 lesson[field] = req.body[field];
         });
 
+        if (uploadedVideo) {
+            lesson.videoUrl = uploadedVideo.secure_url;
+            lesson.videoType = "cloudinary";
+            lesson.cloudinaryPublicId = uploadedVideo.public_id;
+        }
+
         await db.save();
+
+        if (previousCloudinaryPublicId) {
+            try {
+                await deleteVideoFromCloudinary(previousCloudinaryPublicId);
+            } catch (cleanupError) {
+                console.error("Previous Cloudinary video cleanup failed:", cleanupError.message);
+            }
+        }
 
         res.json({
             success: true,
@@ -247,10 +294,26 @@ const updateLesson = async (req, res) => {
         });
     } catch (err) {
         console.error("Update Lesson Error:", err);
+        if (uploadedVideo?.public_id) {
+            try {
+                await deleteVideoFromCloudinary(uploadedVideo.public_id);
+            } catch (cleanupError) {
+                console.error("Cloudinary cleanup failed:", cleanupError.message);
+            }
+        }
         res.status(500).json({
             success: false,
             message: "Error updating lesson."
         });
+    } finally {
+        if (req.file?.path) {
+            try {
+                await fs.promises.unlink(req.file.path);
+            } catch (cleanupError) {
+                if (cleanupError.code !== "ENOENT")
+                    console.error("Temporary video cleanup failed:", cleanupError.message);
+            }
+        }
     }
 };
 
@@ -283,6 +346,14 @@ const deleteLesson = async (req, res) => {
 
         db.lessons.splice(index, 1);
         await db.save();
+
+        if (lesson.cloudinaryPublicId) {
+            try {
+                await deleteVideoFromCloudinary(lesson.cloudinaryPublicId);
+            } catch (cleanupError) {
+                console.error("Cloudinary video cleanup failed:", cleanupError.message);
+            }
+        }
 
         res.json({
             success: true,
@@ -336,12 +407,4 @@ const reorderLessons = async (req, res) => {
     }
 };
 
-export {
-    getLessonsByCourse,
-    getLessonById,
-    streamLessonVideo,
-    createLesson,
-    updateLesson,
-    deleteLesson,
-    reorderLessons
-};
+module.exports = { getLessonsByCourse, getLessonById, streamLessonVideo, createLesson, updateLesson, deleteLesson, reorderLessons };

@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { GraduationCap, Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { GoogleSignInButton } from "../components/GoogleSignInButton.jsx";
 
 export const LoginPage = ({ setCurrentView, returnTo }) => {
-    const { login } = useAuth();
+    const { login, loginWithGoogle } = useAuth();
     const [form, setForm] = useState({ email: "", password: "" });
     const [show, setShow] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -49,6 +50,20 @@ export const LoginPage = ({ setCurrentView, returnTo }) => {
             else setError(res.message || "Invalid email or password.");
         } catch (err) {
             setError(err.message || "Login failed. Please try again.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const submitGoogleCredential = async credential => {
+        if (loading) return;
+
+        try {
+            setLoading(true);
+            setError("");
+            const res = await loginWithGoogle(credential);
+            if (res.success) redirect(res.user.role);
+            else setError(res.message || "Google sign-in failed.");
         } finally {
             setLoading(false);
         }
@@ -161,6 +176,21 @@ export const LoginPage = ({ setCurrentView, returnTo }) => {
                             {loading ? "Logging in..." : "Login"}
                         </button>
                     </form>
+
+                    {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+                        <div className="mt-6">
+                            <div className="mb-4 flex items-center gap-3 text-xs text-slate-400">
+                                <span className="h-px flex-1 bg-slate-200" />
+                                <span>OR CONTINUE WITH</span>
+                                <span className="h-px flex-1 bg-slate-200" />
+                            </div>
+                            <GoogleSignInButton
+                                onCredential={submitGoogleCredential}
+                                onError={setError}
+                                disabled={loading}
+                            />
+                        </div>
+                    )}
 
                     {/* Register */}
                     <p className="mt-6 text-center text-sm text-slate-500">

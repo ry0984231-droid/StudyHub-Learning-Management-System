@@ -1,4 +1,4 @@
-import { db } from "../db/store.js";
+const { db } = require("../db/store.js");
 
 const getCourseReviews = async (req, res) => {
     try {
@@ -115,7 +115,4 @@ const addReview = async (req, res) => {
     }
 };
 
-export {
-    getCourseReviews,
-    addReview
-};
+module.exports = { getCourseReviews, addReview };

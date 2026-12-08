@@ -21,4 +21,4 @@ const errorHandler = (error, _req, res, _next) => {
     });
 };
 
-export { notFound, errorHandler };
+module.exports = { notFound, errorHandler };

@@ -1,4 +1,4 @@
-import { db } from "../db/store.js";
+const { db } = require("../db/store.js");
 
 const isAdmin = req => req.user?.role === "admin";
 const isInstructorOrAdmin = req =>
@@ -476,11 +476,4 @@ const deleteUser = async (req, res) => {
     }
 };
 
-export {
-    getInstructorDashboardStats,
-    getInstructorStudents,
-    getAdminMetrics,
-    getAllUsers,
-    updateUserRole,
-    deleteUser
-};
+module.exports = { getInstructorDashboardStats, getInstructorStudents, getAdminMetrics, getAllUsers, updateUserRole, deleteUser };

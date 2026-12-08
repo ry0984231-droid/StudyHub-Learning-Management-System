@@ -69,6 +69,9 @@ export const api = {
     login: (body) =>
         request("/auth/login", json("POST", body)),
 
+    googleLogin: (body) =>
+        request("/auth/google", json("POST", body)),
+
     getHomeOverview: () =>
         request("/home/overview"),
 

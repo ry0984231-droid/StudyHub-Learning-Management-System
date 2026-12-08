@@ -6,6 +6,7 @@ StudyHub is a full-stack MERN-style Learning Management System with a React/Vite
 
 ### Student
 - Register / Login / Logout
+- Google sign-in and account creation
 - JWT authentication
 - Profile update and password change
 - Forgot password + OTP flow
@@ -51,7 +52,7 @@ StudyHub is a full-stack MERN-style Learning Management System with a React/Vite
 - CORS
 - API rate limiting
 - Central error handling
-- Email/SMTP integration hook
+- Resend HTTP API integration for password reset OTPs
 - Razorpay integration hook
 
 Public registration creates student accounts only. An administrator can promote trusted accounts to instructor through user management.
@@ -79,8 +80,9 @@ StudyHub/
 - npm
 
 Optional integrations:
+- Google OAuth web client ID for Google sign-in
 - Razorpay account for real payments
-- SMTP account for email delivery
+- Resend API key for email delivery
 
 ## Installation
 
@@ -114,6 +116,23 @@ MONGODB_DB_NAME=studyhub
 JWT_SECRET=replace_this_with_a_long_random_secret_at_least_32_characters
 ```
 
+For Google sign-in, set the same Web OAuth client ID in `GOOGLE_CLIENT_ID` and
+`VITE_GOOGLE_CLIENT_ID`. Add `http://localhost:5173` and your deployed frontend
+origin to the client's authorized JavaScript origins in Google Cloud Console.
+For a deployed frontend, configure `VITE_GOOGLE_CLIENT_ID` in its hosting
+provider before building.
+
+For password reset emails, create a Resend API key:
+
+```env
+RESEND_API_KEY=re_your_api_key
+EMAIL_FROM=StudyHub <onboarding@resend.dev>
+```
+
+The sandbox sender only delivers to the email address on your Resend account.
+Sending password reset emails to other users requires a verified sender domain.
+These values are only used by the backend.
+
 ## Run
 
 ```bash
@@ -140,11 +159,11 @@ npm start
 
 ## Important
 
-Real Razorpay and SMTP functionality requires their respective credentials in `.env`. Google sign-in and AI chat have been removed from the application.
+Real Razorpay, Resend email delivery, and Google sign-in require their respective credentials in `.env`. AI chat has been removed from the application.
 
 ## Docker deployment
 
-1. Copy `.env.example` to `.env` and set a unique `JWT_SECRET` of at least 32 characters. Add Razorpay and SMTP values only if those integrations are enabled.
+1. Copy `.env.example` to `.env` and set a unique `JWT_SECRET` of at least 32 characters. Add Google, Razorpay, Resend, and Cloudinary values only for integrations you use.
 2. Start the app and MongoDB with `docker compose up --build -d`.
 3. Check `http://localhost:5000/api/health` and open `http://localhost:5173`.
 4. View service logs with `docker compose logs -f app` and stop the stack with `docker compose down`.

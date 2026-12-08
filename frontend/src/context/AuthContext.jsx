@@ -90,6 +90,12 @@ export const AuthProvider = ({ children }) => {
             "Unable to login. Please try again."
         );
 
+    const loginWithGoogle = credential =>
+        authenticate(
+            () => api.googleLogin({ credential }),
+            "Unable to sign in with Google. Please try again."
+        );
+
     const register = (name, email, password, role = "student") =>
         authenticate(
             () =>
@@ -120,6 +126,7 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated: Boolean(user),
         role: user?.role || null,
         login,
+        loginWithGoogle,
         register,
         logout,
         refreshUser,

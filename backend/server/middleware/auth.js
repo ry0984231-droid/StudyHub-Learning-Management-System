@@ -1,6 +1,6 @@
-import jwt from "jsonwebtoken";
-import { config } from "../config/config.js";
-import { db } from "../db/store.js";
+const jwt = require("jsonwebtoken");
+const { config } = require("../config/config.js");
+const { db } = require("../db/store.js");
 
 const protect = (req, res, next) => {
     const token = req.headers.authorization?.startsWith("Bearer ")
@@ -49,4 +49,4 @@ const authorize = (...roles) => (req, res, next) => {
     next();
 };
 
-export { protect, optionalProtect, authorize };
+module.exports = { protect, optionalProtect, authorize };

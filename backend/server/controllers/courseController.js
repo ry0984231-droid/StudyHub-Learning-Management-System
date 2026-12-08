@@ -1,6 +1,6 @@
-import { db } from "../db/store.js";
-import jwt from "jsonwebtoken";
-import { config } from "../config/config.js";
+const { db } = require("../db/store.js");
+const jwt = require("jsonwebtoken");
+const { config } = require("../config/config.js");
 
 const error = (res, message, status = 500) =>
     res.status(status).json({ success: false, message });
@@ -538,13 +538,4 @@ const getInstructorCourses = async (req, res) => {
     }
 };
 
-export {
-    getCourses,
-    getCourseCategories,
-    getHomeOverview,
-    getCourseById,
-    createCourse,
-    updateCourse,
-    deleteCourse,
-    getInstructorCourses
-};
+module.exports = { getCourses, getCourseCategories, getHomeOverview, getCourseById, createCourse, updateCourse, deleteCourse, getInstructorCourses };

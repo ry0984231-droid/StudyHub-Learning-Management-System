@@ -1,4 +1,4 @@
-import { db } from "../db/store.js";
+const { db } = require("../db/store.js");
 
 const getWishlist = async (req, res) => {
     try {
@@ -68,7 +68,4 @@ const toggleWishlist = async (req, res) => {
     }
 };
 
-export {
-    getWishlist,
-    toggleWishlist
-};
+module.exports = { getWishlist, toggleWishlist };

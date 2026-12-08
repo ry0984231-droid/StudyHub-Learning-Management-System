@@ -1,4 +1,4 @@
-import { db } from "../db/store.js";
+const { db } = require("../db/store.js");
 
 const canManageCourse = (user, course) => !!course && (
     user?.role === "admin" ||
@@ -448,12 +448,4 @@ const deleteQuiz = async (req, res) => {
     }
 };
 
-export {
-    getQuizzes,
-    getQuizById,
-    submitQuiz,
-    getQuizResults,
-    createQuiz,
-    updateQuiz,
-    deleteQuiz
-};
+module.exports = { getQuizzes, getQuizById, submitQuiz, getQuizResults, createQuiz, updateQuiz, deleteQuiz };
