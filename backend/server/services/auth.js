@@ -4,7 +4,6 @@ const sendPasswordResetOtp = async (email, otp) => {
     if (!email) {
         throw new Error("Recipient email is required.");
     }
-
     if (otp === undefined || otp === null || String(otp).length === 0) {
         throw new Error("OTP is required.");
     }
@@ -14,7 +13,6 @@ const sendPasswordResetOtp = async (email, otp) => {
             "Email configuration is missing. Set RESEND_API_KEY and EMAIL_FROM."
         );
     }
-
     try {
         const response = await fetch("https://api.resend.com/emails", {
             method: "POST",
@@ -61,7 +59,6 @@ StudyHub Team`,
             error.status = response.status;
             throw error;
         }
-
         console.log(`Password reset OTP sent to ${email}.`);
         console.log("Email ID:", result.id);
         return result;
