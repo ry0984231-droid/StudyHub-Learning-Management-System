@@ -25,29 +25,22 @@ export const RegisterPage = ({ setCurrentView, returnTo }) => {
     const handleSubmit = async e => {
         e.preventDefault();
         setError("");
-
         const trimmedName = name.trim();
         const trimmedEmail = email.trim();
-
         if (!trimmedName || !trimmedEmail || !password)
             return setError("Please fill all fields.");
-
         if (trimmedName.length < 2)
             return setError("Please enter a valid name.");
-
         if (password.length < 8)
             return setError("Password must contain at least 8 characters.");
-
         try {
             setLoading(true);
-
             const res = await register(
                 trimmedName,
                 trimmedEmail,
                 password,
                 role
             );
-
             if (res.success) {
                 const userRole = res.user?.role;
                 const canOpenRequestedView =
@@ -55,7 +48,6 @@ export const RegisterPage = ({ setCurrentView, returnTo }) => {
                     (!returnTo.view.startsWith("admin-") || userRole === "admin") &&
                     (!returnTo.view.startsWith("instructor-") ||
                         ["instructor", "admin"].includes(userRole));
-
                 if (canOpenRequestedView) {
                     setCurrentView(returnTo.view, returnTo.params);
                 } else {
@@ -81,7 +73,6 @@ export const RegisterPage = ({ setCurrentView, returnTo }) => {
 
     const handleGoogleCredential = async credential => {
         if (loading) return;
-
         try {
             setLoading(true);
             setError("");
@@ -175,29 +166,6 @@ export const RegisterPage = ({ setCurrentView, returnTo }) => {
                                 />
                             </div>
                         </div>
-
-                        <div>
-                            <label
-                                htmlFor="account-role"
-                                className="mb-1.5 block text-sm font-medium text-gray-700"
-                            >
-                                I want to join as
-                            </label>
-                            <select
-                                id="account-role"
-                                name="role"
-                                value={role}
-                                onChange={e => setRole(e.target.value)}
-                                className="w-full rounded-xl border border-gray-200 bg-white p-3 text-sm outline-none focus:border-blue-600"
-                            >
-                                <option value="student">Student</option>
-                                <option value="instructor">Instructor</option>
-                            </select>
-                            <p className="mt-1 text-xs text-gray-400">
-                                Admin access is assigned by an existing administrator.
-                            </p>
-                        </div>
-
                         <div>
                             <label className="mb-1.5 block text-sm font-medium text-gray-700">
                                 Password
