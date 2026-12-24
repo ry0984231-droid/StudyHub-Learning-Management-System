@@ -83,7 +83,7 @@ const register = async (req, res) => {
             email: email.toLowerCase(),
             collegeEmail: collegeEmail || "",
             password: await bcrypt.hash(password, 10),
-            role: role === "instructor" ? "instructor" : "student",
+            role: "student",
             dateOfBirth: dateOfBirth || "",
             avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
             bio: "",
