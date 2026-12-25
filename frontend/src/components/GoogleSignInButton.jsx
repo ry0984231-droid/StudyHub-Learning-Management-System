@@ -19,7 +19,6 @@ const loadGoogleIdentity = () => new Promise((resolve, reject) => {
         script.defer = true;
         appendScript = true;
     }
-
     const onLoad = () => {
         if (window.google?.accounts?.id) resolve();
         else reject(new Error("Google sign-in could not be loaded."));
@@ -44,6 +43,8 @@ export const GoogleSignInButton = ({ onCredential, onError, disabled = false }) 
     }, [onCredential, onError]);
 
     useEffect(() => {
+        console.log("Google Client ID configured:", Boolean(CLIENT_ID));
+
         if (!CLIENT_ID || !buttonRef.current) return undefined;
 
         let active = true;
@@ -77,9 +78,14 @@ export const GoogleSignInButton = ({ onCredential, onError, disabled = false }) 
             if (buttonRef.current) buttonRef.current.replaceChildren();
         };
     }, []);
-
-    if (!CLIENT_ID) return null;
-
+    if (!CLIENT_ID) {
+        console.error("Google Client ID is missing!");
+        return (
+            <p className="text-red-500 text-sm">
+                Google Sign-In configuration missing.
+            </p>
+        );
+    }
     return (
         <div
             ref={buttonRef}
