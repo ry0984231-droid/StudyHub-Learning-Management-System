@@ -176,27 +176,15 @@ export const RegisterPage = ({ setCurrentView, returnTo }) => {
                             {error}
                         </div>
                     )}
-                    <div className="mb-5">
-                        <GoogleSignInButton
-                            onCredential={handleGoogleCredential}
-                            onError={setError}
-                            disabled={loading}
-                        />
-                    </div>
-                    <div className="mb-5 flex items-center gap-4 text-sm text-slate-500">
-                        <span className="h-px flex-1 bg-slate-200" />
-                        <span>OR</span>
-                        <span className="h-px flex-1 bg-slate-200" />
-                    </div>
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
-                            <label className="mb-2 block text-base font-semibold text-slate-900">Full Name</label>
+                            <label className="sr-only">Full Name</label>
                             <div className="flex h-[52px] items-center gap-3 rounded-2xl border border-slate-200 px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
                                 <User className="h-5 w-5 shrink-0 text-slate-500" />
                                 <input
                                     type="text"
                                     required
-                                    placeholder="Enter your full name"
+                                    placeholder="Full Name"
                                     value={name}
                                     onChange={e => setName(e.target.value)}
                                     className="h-full w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-500"
@@ -204,13 +192,13 @@ export const RegisterPage = ({ setCurrentView, returnTo }) => {
                             </div>
                         </div>
                         <div>
-                            <label className="mb-2 block text-base font-semibold text-slate-900">Email Address</label>
+                            <label className="sr-only">Email Address</label>
                             <div className="flex h-[52px] items-center gap-3 rounded-2xl border border-slate-200 px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
                                 <Mail className="h-5 w-5 shrink-0 text-slate-500" />
                                 <input
                                     type="email"
                                     required
-                                    placeholder="you@example.com"
+                                    placeholder="Email Address"
                                     value={email}
                                     onChange={e => setEmail(e.target.value)}
                                     className="h-full w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-500"
@@ -218,14 +206,14 @@ export const RegisterPage = ({ setCurrentView, returnTo }) => {
                             </div>
                         </div>
                         <div>
-                            <label className="mb-2 block text-base font-semibold text-slate-900">Password</label>
+                            <label className="sr-only">Password</label>
                             <div className="flex h-[52px] items-center gap-3 rounded-2xl border border-slate-200 px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
                                 <Lock className="h-5 w-5 shrink-0 text-slate-500" />
                                 <input
                                     type={showPassword ? "text" : "password"}
                                     required
                                     minLength={8}
-                                    placeholder="Create a password"
+                                    placeholder="Password"
                                     value={password}
                                     onChange={e => setPassword(e.target.value)}
                                     className="h-full w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-500"
@@ -243,12 +231,22 @@ export const RegisterPage = ({ setCurrentView, returnTo }) => {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 text-lg font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 text-lg font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {loading ? "Creating Account..." : "Create Account"}
                             {!loading && <ArrowRight className="h-5 w-5" />}
                         </button>
                     </form>
+                    <div className="my-5 flex items-center gap-4 text-sm text-slate-500">
+                        <span className="h-px flex-1 bg-slate-200" />
+                        <span>or</span>
+                        <span className="h-px flex-1 bg-slate-200" />
+                    </div>
+                    <GoogleSignInButton
+                        onCredential={handleGoogleCredential}
+                        onError={setError}
+                        disabled={loading}
+                    />
                     <p className="mt-5 text-center text-sm text-slate-600 sm:text-base">
                         Already have an account?{" "}
                         <button
