@@ -8,10 +8,6 @@ import {
     EyeOff,
     ArrowRight,
     AlertCircle,
-    BookOpen,
-    PlayCircle,
-    Award,
-    Users,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { GoogleSignInButton } from "../components/GoogleSignInButton.jsx";
@@ -110,157 +106,70 @@ export const RegisterPage = ({ setCurrentView, returnTo }) => {
     };
 
     return (
-        <div className="relative min-h-screen overflow-hidden bg-white px-4 py-6 sm:px-8 lg:px-12">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(219,234,254,0.7),_transparent_36%),radial-gradient(ellipse_at_bottom_left,_rgba(239,246,255,0.95),_transparent_38%)]" />
-            <div className="relative mx-auto grid min-h-[calc(100vh-3rem)] w-full max-w-7xl items-center gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14">
-                <section className="hidden py-8 lg:block">
-                    <div className="mb-14 flex items-center gap-3 text-slate-950">
-                        <GraduationCap className="h-12 w-12 text-blue-600" strokeWidth={2.4} />
-                        <div className="text-4xl font-extrabold tracking-tight">Study<span className="text-blue-600">Hub</span></div>
-                    </div>
-                    <h1 className="max-w-xl text-5xl font-extrabold leading-[1.12] tracking-tight text-slate-950 xl:text-6xl">
-                        Join StudyHub<br />
-                        Start <span className="text-blue-600">Learning</span> Today
-                    </h1>
-                    <p className="mt-7 max-w-lg text-xl leading-relaxed text-slate-600">
-                        Create your account and unlock access to premium courses.
-                    </p>
-                    <div className="relative mx-auto mt-8 flex h-72 max-w-xl items-center justify-center">
-                        <div className="absolute h-56 w-4/5 rounded-[48%] bg-blue-50" />
-                        <div className="absolute left-7 top-14 h-9 w-9 rounded-full bg-blue-200" />
-                        <div className="absolute right-12 top-8 rounded-2xl bg-white p-4 text-blue-600 shadow-lg shadow-blue-100">
-                            <GraduationCap className="h-12 w-12" />
+        <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-white px-4 py-8 sm:py-10">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(219,234,254,0.8),_transparent_42%),radial-gradient(ellipse_at_bottom_right,_rgba(243,232,255,0.7),_transparent_38%)]" />
+            <div className="relative z-10 w-full max-w-md">
+                <header className="mb-7 text-center">
+                    <div className="mx-auto flex w-fit items-center gap-3">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-sm">
+                            <GraduationCap className="h-7 w-7" />
                         </div>
-                        <div className="absolute bottom-9 left-12 rounded-2xl bg-blue-600 p-4 text-white shadow-lg shadow-blue-200">
-                            <BookOpen className="h-10 w-10" />
-                        </div>
-                        <div className="relative flex h-48 w-48 flex-col items-center justify-center rounded-full bg-gradient-to-br from-blue-100 to-blue-200 ring-8 ring-white/70">
-                            <div className="mb-3 flex h-24 w-24 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg shadow-blue-200">
-                                <User className="h-14 w-14" strokeWidth={1.6} />
-                            </div>
-                            <div className="h-3 w-28 rounded-full bg-blue-500" />
-                            <div className="mt-2 h-2 w-20 rounded-full bg-blue-300" />
-                        </div>
-                        <div className="absolute bottom-10 right-10 rounded-2xl bg-white p-4 text-blue-600 shadow-lg shadow-blue-100">
-                            <PlayCircle className="h-9 w-9" />
+                        <div className="text-left">
+                            <h1 className="text-2xl font-bold leading-tight text-slate-900">StudyHub</h1>
+                            <p className="text-xs text-slate-500">Learning Management System</p>
                         </div>
                     </div>
-                    <div className="mt-8 grid grid-cols-3 divide-x divide-slate-200 text-center">
-                        <div className="px-2 text-sm font-medium text-slate-700">
-                            <PlayCircle className="mx-auto mb-2 h-8 w-8 text-blue-600" />
-                            Expert<br />Courses
-                        </div>
-                        <div className="px-2 text-sm font-medium text-slate-700">
-                            <Award className="mx-auto mb-2 h-8 w-8 text-blue-600" />
-                            Certificates
-                        </div>
-                        <div className="px-2 text-sm font-medium text-slate-700">
-                            <Users className="mx-auto mb-2 h-8 w-8 text-blue-600" />
-                            Learn<br />Anywhere
-                        </div>
-                    </div>
-                </section>
+                    <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-900">Create Account</h2>
+                    <p className="mt-2 text-base text-slate-500">Fill in your details to get started</p>
+                </header>
 
-                <section className="mx-auto w-full max-w-2xl rounded-[28px] border border-slate-100 bg-white/95 p-6 shadow-[0_18px_60px_-28px_rgba(30,64,175,0.28)] sm:p-9 lg:p-10">
-                    <div className="mb-5 flex items-center justify-center gap-2 text-xl font-extrabold tracking-tight text-slate-950 lg:hidden">
-                        <GraduationCap className="h-7 w-7 text-blue-600" />
-                        <span>Study<span className="text-blue-600">Hub</span></span>
-                    </div>
-                    <div className="mb-6 text-center">
-                        <h2 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Create Account</h2>
-                        <p className="mt-2 text-base text-slate-500 sm:text-lg">Fill in your details to get started</p>
-                    </div>
+                <section className="rounded-3xl border border-slate-200 bg-white/95 p-7 shadow-[0_18px_45px_-24px_rgba(15,23,42,0.35)] sm:p-8">
                     {error && (
                         <div className="mb-5 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
                             <AlertCircle className="h-4 w-4 shrink-0" />
                             {error}
                         </div>
                     )}
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <form onSubmit={handleSubmit} className="space-y-5">
                         <div>
                             <label className="sr-only">Full Name</label>
-                            <div className="flex h-[52px] items-center gap-3 rounded-2xl border border-slate-200 px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
+                            <div className="flex h-[50px] items-center gap-3 rounded-2xl border border-slate-200 px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
                                 <User className="h-5 w-5 shrink-0 text-slate-500" />
-                                <input
-                                    type="text"
-                                    required
-                                    placeholder="Full Name"
-                                    value={name}
-                                    onChange={e => setName(e.target.value)}
-                                    className="h-full w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-500"
-                                />
+                                <input type="text" required placeholder="Full Name" value={name} onChange={e => setName(e.target.value)} className="h-full w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400" />
                             </div>
                         </div>
                         <div>
                             <label className="sr-only">Email Address</label>
-                            <div className="flex h-[52px] items-center gap-3 rounded-2xl border border-slate-200 px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
+                            <div className="flex h-[50px] items-center gap-3 rounded-2xl border border-slate-200 px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
                                 <Mail className="h-5 w-5 shrink-0 text-slate-500" />
-                                <input
-                                    type="email"
-                                    required
-                                    placeholder="Email Address"
-                                    value={email}
-                                    onChange={e => setEmail(e.target.value)}
-                                    className="h-full w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-500"
-                                />
+                                <input type="email" required placeholder="Email Address" value={email} onChange={e => setEmail(e.target.value)} className="h-full w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400" />
                             </div>
                         </div>
                         <div>
                             <label className="sr-only">Password</label>
-                            <div className="flex h-[52px] items-center gap-3 rounded-2xl border border-slate-200 px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
+                            <div className="flex h-[50px] items-center gap-3 rounded-2xl border border-slate-200 px-4 transition focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
                                 <Lock className="h-5 w-5 shrink-0 text-slate-500" />
-                                <input
-                                    type={showPassword ? "text" : "password"}
-                                    required
-                                    minLength={8}
-                                    placeholder="Password"
-                                    value={password}
-                                    onChange={e => setPassword(e.target.value)}
-                                    className="h-full w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-500"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                    aria-label={showPassword ? "Hide password" : "Show password"}
-                                    className="shrink-0 text-slate-500 hover:text-blue-600"
-                                >
+                                <input type={showPassword ? "text" : "password"} required minLength={8} placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} className="h-full w-full bg-transparent text-base text-slate-900 outline-none placeholder:text-slate-400" />
+                                <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="shrink-0 text-slate-500 hover:text-blue-600">
                                     {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                                 </button>
                             </div>
                         </div>
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 text-lg font-semibold text-white shadow-sm transition hover:from-blue-700 hover:to-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
+                        <button type="submit" disabled={loading} className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-blue-500 font-semibold text-white shadow-sm transition hover:bg-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60">
                             {loading ? "Creating Account..." : "Create Account"}
                             {!loading && <ArrowRight className="h-5 w-5" />}
                         </button>
                     </form>
-                    <div className="my-5 flex items-center gap-4 text-sm text-slate-500">
+
+                    <div className="my-6 flex items-center gap-3 text-xs text-slate-400">
                         <span className="h-px flex-1 bg-slate-200" />
-                        <span>or</span>
+                        <span>OR CONTINUE WITH</span>
                         <span className="h-px flex-1 bg-slate-200" />
                     </div>
-                    <GoogleSignInButton
-                        onCredential={handleGoogleCredential}
-                        onError={setError}
-                        disabled={loading}
-                    />
-                    <p className="mt-5 text-center text-sm text-slate-600 sm:text-base">
+                    <GoogleSignInButton onCredential={handleGoogleCredential} onError={setError} disabled={loading} />
+                    <p className="mt-6 text-center text-sm text-slate-500">
                         Already have an account?{" "}
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setCurrentView(
-                                    "login",
-                                    returnTo ? { returnTo } : {}
-                                )
-                            }
-                            className="font-semibold text-blue-600 hover:text-blue-700 hover:underline"
-                        >
-                            Sign In
-                        </button>
+                        <button type="button" onClick={() => setCurrentView("login", returnTo ? { returnTo } : {})} className="font-medium text-blue-500 hover:text-blue-700 hover:underline">Sign In</button>
                     </p>
                 </section>
             </div>
