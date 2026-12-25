@@ -135,6 +135,11 @@ async function startServer() {
         });
     });
 
+    // Google OAuth client IDs are public identifiers used by the browser GIS SDK.
+    app.get("/api/config/google", (_req, res) => {
+        res.json({ clientId: config.googleClientId });
+    });
+
     // API routes
     app.use("/api", healthRouter);
     app.use("/api", authRouter);

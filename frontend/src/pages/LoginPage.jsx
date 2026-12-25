@@ -177,20 +177,18 @@ export const LoginPage = ({ setCurrentView, returnTo }) => {
                         </button>
                     </form>
 
-                    {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
-                        <div className="mt-6">
-                            <div className="mb-4 flex items-center gap-3 text-xs text-slate-400">
-                                <span className="h-px flex-1 bg-slate-200" />
-                                <span>OR CONTINUE WITH</span>
-                                <span className="h-px flex-1 bg-slate-200" />
-                            </div>
-                            <GoogleSignInButton
-                                onCredential={submitGoogleCredential}
-                                onError={setError}
-                                disabled={loading}
-                            />
+                    <div className="mt-6">
+                        <div className="mb-4 flex items-center gap-3 text-xs text-slate-400">
+                            <span className="h-px flex-1 bg-slate-200" />
+                            <span>OR CONTINUE WITH</span>
+                            <span className="h-px flex-1 bg-slate-200" />
                         </div>
-                    )}
+                        <GoogleSignInButton
+                            onCredential={submitGoogleCredential}
+                            onError={setError}
+                            disabled={loading}
+                        />
+                    </div>
 
                     {/* Register */}
                     <p className="mt-6 text-center text-sm text-slate-500">

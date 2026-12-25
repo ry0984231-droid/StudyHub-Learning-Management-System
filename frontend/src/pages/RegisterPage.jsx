@@ -216,23 +216,21 @@ export const RegisterPage = ({ setCurrentView, returnTo }) => {
                         </button>
                     </form>
 
-                    {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
-                        <div className="mt-6">
-                            <div className="mb-4 flex items-center gap-3 text-xs text-gray-400">
-                                <span className="h-px flex-1 bg-gray-200" />
-                                <span>OR CONTINUE WITH</span>
-                                <span className="h-px flex-1 bg-gray-200" />
-                            </div>
-                            <GoogleSignInButton
-                                onCredential={handleGoogleCredential}
-                                onError={setError}
-                                disabled={loading}
-                            />
-                            <p className="mt-2 text-center text-xs text-gray-400">
-                                Google sign-up creates a student account.
-                            </p>
+                    <div className="mt-6">
+                        <div className="mb-4 flex items-center gap-3 text-xs text-gray-400">
+                            <span className="h-px flex-1 bg-gray-200" />
+                            <span>OR CONTINUE WITH</span>
+                            <span className="h-px flex-1 bg-gray-200" />
                         </div>
-                    )}
+                        <GoogleSignInButton
+                            onCredential={handleGoogleCredential}
+                            onError={setError}
+                            disabled={loading}
+                        />
+                        <p className="mt-2 text-center text-xs text-gray-400">
+                            Google sign-up creates a student account.
+                        </p>
+                    </div>
 
                     <p className="mt-5 text-center text-sm text-gray-500">
                         Already have an account?{" "}

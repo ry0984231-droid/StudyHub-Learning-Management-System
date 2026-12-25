@@ -63,6 +63,9 @@ const json = (method, body) => ({
 });
 
 export const api = {
+    getGoogleConfig: () =>
+        request("/config/google"),
+
     register: (body) =>
         request("/auth/register", json("POST", body)),
 

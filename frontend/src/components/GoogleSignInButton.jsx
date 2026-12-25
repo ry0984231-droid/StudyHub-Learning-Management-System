@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { api } from "../services/api.js";
 
-const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+const ENV_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const SCRIPT_ID = "google-identity-services";
 
 const loadGoogleIdentity = () => new Promise((resolve, reject) => {
@@ -36,6 +37,24 @@ export const GoogleSignInButton = ({ onCredential, onError, disabled = false }) 
     const buttonRef = useRef(null);
     const credentialHandler = useRef(onCredential);
     const errorHandler = useRef(onError);
+    const [clientId, setClientId] = useState(ENV_CLIENT_ID || "");
+    const [configLoaded, setConfigLoaded] = useState(Boolean(ENV_CLIENT_ID));
+
+    useEffect(() => {
+        if (ENV_CLIENT_ID) return;
+        let active = true;
+        api.getGoogleConfig()
+            .then(({ clientId: serverClientId }) => {
+                if (active) setClientId(serverClientId || "");
+            })
+            .catch(() => {
+                if (active) setClientId("");
+            })
+            .finally(() => {
+                if (active) setConfigLoaded(true);
+            });
+        return () => { active = false; };
+    }, []);
 
     useEffect(() => {
         credentialHandler.current = onCredential;
@@ -43,9 +62,7 @@ export const GoogleSignInButton = ({ onCredential, onError, disabled = false }) 
     }, [onCredential, onError]);
 
     useEffect(() => {
-        console.log("Google Client ID configured:", Boolean(CLIENT_ID));
-
-        if (!CLIENT_ID || !buttonRef.current) return undefined;
+        if (!clientId || !buttonRef.current) return undefined;
 
         let active = true;
         loadGoogleIdentity()
@@ -53,7 +70,7 @@ export const GoogleSignInButton = ({ onCredential, onError, disabled = false }) 
                 if (!active || !buttonRef.current) return;
 
                 window.google.accounts.id.initialize({
-                    client_id: CLIENT_ID,
+                    client_id: clientId,
                     callback: response => {
                         if (active && response.credential)
                             credentialHandler.current?.(response.credential);
@@ -77,12 +94,13 @@ export const GoogleSignInButton = ({ onCredential, onError, disabled = false }) 
             active = false;
             if (buttonRef.current) buttonRef.current.replaceChildren();
         };
-    }, []);
-    if (!CLIENT_ID) {
-        console.error("Google Client ID is missing!");
+    }, [clientId]);
+    if (!clientId) {
         return (
             <p className="text-red-500 text-sm">
-                Google Sign-In configuration missing.
+                {configLoaded
+                    ? "Google Sign-In is not configured. Set GOOGLE_CLIENT_ID on the backend."
+                    : "Loading Google Sign-In…"}
             </p>
         );
     }
