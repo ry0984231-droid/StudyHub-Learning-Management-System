@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { GraduationCap, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { GraduationCap, Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { GoogleSignInButton } from "../components/GoogleSignInButton.jsx";
 
@@ -70,28 +70,24 @@ export const LoginPage = ({ setCurrentView, returnTo }) => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
-            <div className="w-full max-w-md">
-
-                {/* Logo */}
-                <div className="mb-8 text-center">
-                    <div className="inline-flex h-14 w-14 items-center justify-center rounded-xl bg-blue-600 text-white">
-                        <GraduationCap className="h-8 w-8" />
+        <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-white px-4 py-8 sm:py-10">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_rgba(219,234,254,0.8),_transparent_42%),radial-gradient(ellipse_at_bottom_right,_rgba(243,232,255,0.7),_transparent_38%)]" />
+            <div className="relative z-10 w-full max-w-md">
+                <header className="mb-8 text-center">
+                    <div className="mx-auto flex w-fit items-center gap-3">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-sm">
+                            <GraduationCap className="h-7 w-7" />
+                        </div>
+                        <div className="text-left">
+                            <h1 className="text-2xl font-bold leading-tight text-slate-900">StudyHub</h1>
+                            <p className="text-xs text-slate-500">Learning Management System</p>
+                        </div>
                     </div>
-                    <h1 className="mt-3 text-2xl font-bold text-slate-900">StudyHub</h1>
-                    <p className="mt-1 text-sm text-slate-500">
-                        Learning Management System
-                    </p>
-                </div>
+                    <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-900">Welcome Back</h2>
+                    <p className="mt-2 text-base text-slate-500">Sign in to continue learning</p>
+                </header>
 
-                {/* Card */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
-                    <h2 className="text-center text-2xl font-bold text-slate-900">
-                        Welcome Back
-                    </h2>
-                    <p className="mt-2 text-center text-sm text-slate-500">
-                        Login to continue learning
-                    </p>
+                <div className="rounded-3xl border border-slate-200 bg-white/95 p-7 shadow-[0_18px_45px_-24px_rgba(15,23,42,0.35)] sm:p-8">
 
                     {error && (
                         <div className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
@@ -99,12 +95,12 @@ export const LoginPage = ({ setCurrentView, returnTo }) => {
                         </div>
                     )}
 
-                    <form onSubmit={submit} className="mt-6 space-y-5">
+                    <form onSubmit={submit} className="space-y-5">
 
                         {/* Email */}
                         <div>
                             <label className="mb-2 block text-sm font-medium text-slate-700">
-                                Email
+                                Email Address
                             </label>
                             <div className="relative">
                                 <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
@@ -113,31 +109,19 @@ export const LoginPage = ({ setCurrentView, returnTo }) => {
                                     type="email"
                                     value={form.email}
                                     onChange={change}
-                                    placeholder="Enter your email"
+                                    placeholder="you@example.com"
                                     autoComplete="email"
-                                    className="w-full rounded-lg border border-slate-300 py-3 pl-10 pr-4 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                    className="h-[50px] w-full rounded-2xl border border-slate-200 bg-white py-3 pl-11 pr-4 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                                 />
                             </div>
                         </div>
 
                         {/* Password */}
                         <div>
-                            <div className="mb-2 flex justify-between">
+                            <div className="mb-2">
                                 <label className="text-sm font-medium text-slate-700">
                                     Password
                                 </label>
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setCurrentView(
-                                            "forgot-password",
-                                            returnTo ? { returnTo } : {}
-                                        )
-                                    }
-                                    className="text-sm text-blue-600 hover:underline"
-                                >
-                                    Forgot password?
-                                </button>
                             </div>
 
                             <div className="relative">
@@ -148,9 +132,9 @@ export const LoginPage = ({ setCurrentView, returnTo }) => {
                                     type={show ? "text" : "password"}
                                     value={form.password}
                                     onChange={change}
-                                    placeholder="Enter your password"
+                                    placeholder="••••••••"
                                     autoComplete="current-password"
-                                    className="w-full rounded-lg border border-slate-300 py-3 pl-10 pr-12 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                    className="h-[50px] w-full rounded-2xl border border-slate-200 bg-white py-3 pl-11 pr-12 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                                 />
 
                                 <button
@@ -167,20 +151,35 @@ export const LoginPage = ({ setCurrentView, returnTo }) => {
                             </div>
                         </div>
 
-                        {/* Login */}
+                        <div className="flex justify-end pt-0.5">
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setCurrentView(
+                                        "forgot-password",
+                                        returnTo ? { returnTo } : {}
+                                    )
+                                }
+                                className="text-sm font-medium text-blue-500 hover:text-blue-700 hover:underline"
+                            >
+                                Forgot password?
+                            </button>
+                        </div>
+
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-blue-500 font-semibold text-white shadow-sm transition hover:bg-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {loading ? "Logging in..." : "Login"}
+                            {loading ? "Signing in..." : "Sign In"}
+                            {!loading && <ArrowRight className="h-5 w-5" />}
                         </button>
                     </form>
 
                     <div className="mt-6">
                         <div className="mb-4 flex items-center gap-3 text-xs text-slate-400">
                             <span className="h-px flex-1 bg-slate-200" />
-                            <span>OR CONTINUE WITH</span>
+                            <span>Or continue with</span>
                             <span className="h-px flex-1 bg-slate-200" />
                         </div>
                         <GoogleSignInButton
@@ -201,9 +200,9 @@ export const LoginPage = ({ setCurrentView, returnTo }) => {
                                     returnTo ? { returnTo } : {}
                                 )
                             }
-                            className="font-semibold text-blue-600 hover:underline"
+                            className="font-medium text-blue-500 hover:text-blue-700 hover:underline"
                         >
-                            Create Account
+                            Create one
                         </button>
                     </p>
                 </div>
